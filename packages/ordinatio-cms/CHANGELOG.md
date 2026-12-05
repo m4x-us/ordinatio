@@ -2,6 +2,29 @@
 
 All notable changes to `@ordinatio/cms`. The format follows [Keep a Changelog](https://keepachangelog.com/), and the package follows [Semantic Versioning](./README.md#versioning-and-compatibility).
 
+## [Unreleased]
+
+### Added
+
+- **Section transitions.** While a visitor scrolls, each section can hand over to the next with a chosen move: the next section slides over it, or it slides up and shows the next one standing still underneath. Each section has two new settings, `transitionIn` (`over`, `tilt-right`, `tilt-left`, `pull`, `wave`, `zigzag`, `porthole`, `curtains`) and `transitionOut` (`stay`, `sink`, `sink-tilt-right`, `sink-tilt-left`, `up`, `up-tilt-right`, `up-tilt-left`, `up-melt`, `up-teeth`, `up-peel`), saved with the section's other fields through `cms.views.update`. Off unless picked: a page with no pick renders exactly as before.
+  - A theme (`CmsTheme.sectionTransitions`) or a page template (`TemplateDefinition.sectionTransitions`) can set a default for every section.
+  - Questions-and-answers sections only take the plain moves; the top bar and bottom bar take none. A section definition says so with the new optional `transitions: 'calm' | 'none'`.
+  - `getSectionFieldSchema(id).transitions` lists the two settings with the words that section accepts; `describeCms().sectionTransitions` lists them all. The generic section form shows them as two dropdowns.
+  - New error codes: `CMS_279` (a save with a word the section does not accept, 400) and `CMS_352` (a theme or template default with an unknown word).
+  - `renderPage` takes an optional `scriptNonce` for the one inline script this adds to a page that uses transitions.
+  - New exports: `SECTION_TRANSITIONS_IN`, `SECTION_TRANSITIONS_OUT`, `CALM_SECTION_TRANSITIONS_IN`, `CALM_SECTION_TRANSITIONS_OUT`, `SECTION_TRANSITION_IN_KEY`, `SECTION_TRANSITION_OUT_KEY`, `SECTION_TRANSITION_LABELS`, `allowedSectionTransitions`, `resolveSectionTransition`, `findSectionTransitionProblem`, `sectionTransitionsCss`, `SECTION_TRANSITIONS_SCRIPT`, and their types.
+  - A demo page with every move: `pnpm build && node scripts/section-transitions-demo.mjs`.
+
+## [1.0.3] - 2026-12-04
+
+### Fixed
+
+- Postgres storage on Prisma 7.10: a duplicate key was no longer recognised as a version clash or a name clash, because the newer Prisma reports the clashing key as a constraint name (`constraint.index`) instead of a list of fields. The engine now reads both. CI runs the Postgres tests on Prisma 7.3.0 and 7.10.1.
+
+### Changed
+
+- Project Showcase (`project-showcase`): the last card's picture now slides down on scroll like the others, so the white band shows between every two cards. Before, the last card stayed still and no band showed above it. A site that wants the old look can add `.ocms-project-showcase__item:last-child .ocms-project-showcase__cover { animation: none; transform: none; }` to its theme or page CSS.
+
 ## [1.0.2] - 2026-11-28
 
 ### Changed

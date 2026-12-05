@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { cmsError } from '../errors';
 import { asCmsStorage } from '../storage/as-storage';
 import { PAGE_CUSTOM_CSS_MAX_LENGTH } from '../templates/sanitize-page-css';
+import { findSectionTransitionProblem, sectionTransitionSupport } from '../templates/section-transitions/render';
+import { getSection } from '../templates/sections/types';
 import { MASTER_LOCKED_MESSAGE, isMasterView } from '../variations/master-view';
 import { guarded, json, refusalRef, type CmsHandler } from './guarded';
 import type { CmsAccess, CmsHost } from './host';
@@ -95,10 +97,26 @@ export function updateView<Access extends CmsAccess>(host: CmsHost<Access>): Cms
       // The section must belong to this page, and the page to this site;
       // otherwise a section id from another site could be written through
       // any page of one's own.
-      let slot: { component: string; presetId: string | null } | null = null;
+      let slot: { component: string; slotName?: string; presetId: string | null } | null = null;
       if (slotId !== undefined) {
         slot = await storage.cmsViewSlot.findFirst({ where: { id: slotId, viewId: id, view: { organizationId } } });
         if (!slot) return slotMissing(slotId);
+
+        // A section transition (how the section comes in and goes out while
+        // a visitor scrolls) must be a word this section accepts: every move
+        // for most sections, only the plain ones for a calm section, none
+        // for the top and bottom bar. Checked wherever the two fields can be
+        // written: the section's own data and its per-page words.
+        const support = sectionTransitionSupport(slot.slotName ?? '', getSection(slot.component)?.meta);
+        const badTransition = findSectionTransitionProblem(data, support) ?? findSectionTransitionProblem(content, support);
+        if (badTransition) {
+          const refused = cmsError('CMS_279', { viewId: id, organizationId, slotId, component: slot.component, field: badTransition.field });
+          const allowedWords = badTransition.allowed.length > 0 ? `Use one of: ${badTransition.allowed.join(', ')} (or leave it out for no pick).` : 'This section takes no transitions.';
+          return json(
+            { error: `Unknown section transition in "${badTransition.field}". ${allowedWords}`, code: 'CMS_279', ref: refused.ref, field: badTransition.field, allowed: badTransition.allowed },
+            { status: 400 },
+          );
+        }
 
         // Words saved onto a section that follows a variation would quietly
         // shadow it from then on. An empty object cannot shadow anything, and

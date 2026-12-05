@@ -942,6 +942,8 @@ describe('Template Errors', () => {
       'CMS_300', 'CMS_301', 'CMS_302', 'CMS_303', 'CMS_304',
       'CMS_305', 'CMS_306', 'CMS_307', 'CMS_308',
       'CMS_341', 'CMS_342', 'CMS_343', 'CMS_344', 'CMS_345', 'CMS_346', 'CMS_347', 'CMS_348', 'CMS_349', 'CMS_350', 'CMS_351',
+      // Section transition defaults on a theme or a template.
+      'CMS_352',
     ]);
     expect(TEMPLATE_ERRORS.CMS_307.function).toContain('registerTemplate');
     expect(TEMPLATE_ERRORS.CMS_307.description).toContain('collection slug');

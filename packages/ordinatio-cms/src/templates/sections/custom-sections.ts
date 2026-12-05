@@ -248,8 +248,10 @@ const customSectionsCSS = `
    each cover retreats, creating a peel/reveal between cards.
 
    overflow:clip on the card contains the cover's downward travel without
-   creating a scroll container (overflow:hidden would break view()). The
-   last card's cover is not animated — matches studiod.nu is-last behavior.
+   creating a scroll container (overflow:hidden would break view()). EVERY
+   card's cover is animated, the last one included, so the white band shows
+   between every two cards (Max, 2026-11-29). The reference site kept its
+   last card still; until 1.0.2 this section did too.
 
    Source: studiod.nu/en .featured-projects. Recon 2026-06-06.
    Measurements from the reference capture of the projects section. */
@@ -288,13 +290,13 @@ const customSectionsCSS = `
   from { transform: translateY(0); }
   to   { transform: translateY(450px); }
 }
-.ocms-project-showcase__item:not(:last-child) .ocms-project-showcase__cover {
+.ocms-project-showcase__item .ocms-project-showcase__cover {
   animation: ocms-ps-cover-exit linear both;
   animation-timeline: view();
   animation-range: cover 0% cover 100%;
 }
 @supports not (animation-timeline: view()) {
-  .ocms-project-showcase__item:not(:last-child) .ocms-project-showcase__cover {
+  .ocms-project-showcase__item .ocms-project-showcase__cover {
     animation: none;
     transform: none;
   }
@@ -354,7 +356,7 @@ const customSectionsCSS = `
     height: auto;
     aspect-ratio: 4 / 3;
   }
-  .ocms-project-showcase__item:not(:last-child) .ocms-project-showcase__cover {
+  .ocms-project-showcase__item .ocms-project-showcase__cover {
     animation: none;
     transform: none;
   }
@@ -562,7 +564,7 @@ registerSection(
   {
     id: 'project-showcase',
     name: 'Project Showcase (studiod.nu)',
-    description: 'Vertically stacked full-bleed project cards with cover-slide reveal. Each card 900px tall: cover photo slides down on scroll, revealing white bg below. Category label + 96px/300 title lower-left. Optional portrait thumbnail right side. Last card is static.',
+    description: 'Vertically stacked full-bleed project cards with cover-slide reveal. Each card 900px tall: cover photo slides down on scroll, revealing white bg below. Category label + 96px/300 title lower-left. Optional portrait thumbnail right side. Every card slides, the last one included, so a white band shows between every two cards.',
     category: 'content',
     expectedDataSource: 'static',
     requiredProps: ['items'],

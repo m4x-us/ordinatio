@@ -231,7 +231,7 @@ describe('CMS_ERRORS registry', () => {
       'CMS_260', 'CMS_261', 'CMS_271', 'CMS_272', 'CMS_273',
     ]);
     expect(Object.keys(VIEW_ROUTE_ERRORS).sort()).toEqual([
-      'CMS_246', 'CMS_256', 'CMS_257', 'CMS_258', 'CMS_259',
+      'CMS_246', 'CMS_256', 'CMS_257', 'CMS_258', 'CMS_259', 'CMS_279',
       'CMS_SLOT_LINKED_WRITE_REFUSED',
       'CMS_VIEW_ACTION', 'CMS_VIEW_ASSET_PUBLISH_FAILED', 'CMS_VIEW_CREATE', 'CMS_VIEW_EMPTY_UPDATE', 'CMS_VIEW_GET',
       'CMS_VIEW_LIST', 'CMS_VIEW_NOT_FOUND', 'CMS_VIEW_SLOT_NOT_FOUND',

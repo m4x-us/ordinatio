@@ -31,4 +31,4 @@ export type {
 // Re-exported for convenience so a consumer of GenericSectionForm doesn't
 // need a second import from the server-safe package root just to type its
 // own data/onChange shapes against the real field schema.
-export type { SectionFieldWidget, SectionFieldDescriptor, SectionFieldSchema } from './field-schema';
+export type { SectionFieldWidget, SectionFieldDescriptor, SectionFieldSchema, SectionTransitionFieldDescriptor } from './field-schema';

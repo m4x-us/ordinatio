@@ -173,7 +173,7 @@ export { CMS_EDITOR_MESSAGE_SOURCE } from './editor/overlay-kit';
 // React) — the React-ful GenericSectionForm that consumes this lives in
 // the separate @ordinatio/cms/editor client subpath (Task #157).
 export { getSectionFieldSchema } from './editor/field-schema';
-export type { SectionFieldWidget, SectionFieldDescriptor, SectionFieldSchema } from './editor/field-schema';
+export type { SectionFieldWidget, SectionFieldDescriptor, SectionFieldSchema, SectionTransitionFieldDescriptor } from './editor/field-schema';
 // Two-tier candidate resolution (Batch 11, Task #154)
 export { resolveTemplateCandidates } from './templates/registry';
 export { captureSlotsAsSections, describeCaptureFailures } from './templates/template-capture';
@@ -206,6 +206,22 @@ export { spokeArticleTemplate } from './templates/presets/spoke-article';
 export { standardDocumentWrapper } from './templates/presets/document-wrapper';
 export { themeStudio } from './themes/studio';
 export { themedCss } from './templates/sections/types';
+// Section transitions: how sections hand over while a visitor scrolls.
+export {
+  SECTION_TRANSITION_IN_KEY,
+  SECTION_TRANSITION_OUT_KEY,
+  SECTION_TRANSITIONS_IN,
+  SECTION_TRANSITIONS_OUT,
+  CALM_SECTION_TRANSITIONS_IN,
+  CALM_SECTION_TRANSITIONS_OUT,
+  SECTION_TRANSITION_LABELS,
+  allowedSectionTransitions,
+} from './templates/section-transitions/words';
+export type { SectionTransitionIn, SectionTransitionOut, SectionTransitionSupport, SectionTransitionDefaults } from './templates/section-transitions/words';
+export { resolveSectionTransition, findSectionTransitionProblem } from './templates/section-transitions/render';
+export type { ResolvedSectionTransition, SectionTransitionProblem } from './templates/section-transitions/render';
+export { sectionTransitionsCss } from './templates/section-transitions/css';
+export { SECTION_TRANSITIONS_SCRIPT } from './templates/section-transitions/script';
 export type { CmsTheme, ThemePalette, ThemeIntegrations, ThemedCss } from './themes/types';
 export { TEMPLATE_ERRORS } from './templates/errors';
 // Storage boundary

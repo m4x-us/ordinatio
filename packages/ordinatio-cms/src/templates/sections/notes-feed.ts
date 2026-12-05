@@ -70,7 +70,7 @@ import { escapeHtml, responsiveImage, safeHref } from '../image-utils';
 import { resolveAnimationClass } from './shared/entrance-animation/resolve';
 import { deriveTagCounts, renderNotesChips, renderNotesSearch, renderFavoritesBox } from './shared/notes-sidebar';
 
-import { notesFeedCSS } from './notes-feed.css';
+import { notesFeedCSS } from './notes-feed-css';
 
 const NOTES_PAGE_SIZE = 10;
 

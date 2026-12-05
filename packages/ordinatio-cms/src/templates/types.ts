@@ -5,6 +5,8 @@
 // templates, sections, themes, and rendering.
 // ===========================================
 
+import type { SectionTransitionDefaults, SectionTransitionSupport } from './section-transitions/words';
+
 // ----- Theme Configuration -----
 
 export interface ThemeColors {
@@ -129,6 +131,14 @@ export interface SectionMeta {
   requiredProps: string[];
   /** Optional props */
   optionalProps: string[];
+  /**
+   * Which section transitions (the moves a section makes while a visitor
+   * scrolls, see section-transitions/words.ts) this section may take. Left
+   * out means `all`. `calm` is for a section people press things in, such as
+   * questions and answers: it only ever gets the plain moves. `none` is for
+   * the top bar and the bottom bar.
+   */
+  transitions?: SectionTransitionSupport;
 }
 
 /** A registered section: renderer + metadata + CSS */
@@ -203,6 +213,13 @@ export interface TemplateDefinition {
   gallery: TemplateGalleryMeta;
   /** HTML document wrapper: produces full <html> document */
   documentWrapper: (content: string, theme: ResolvedTheme, meta: PageMeta) => string;
+  /**
+   * How sections of this template's pages hand over while scrolling, for
+   * every section that has no pick of its own. Wins over the theme's default.
+   * Left out, nothing moves unless a section has a pick. An unknown word is
+   * refused with CMS_352.
+   */
+  sectionTransitions?: SectionTransitionDefaults;
 }
 
 // ----- Render Output -----
@@ -252,4 +269,11 @@ export interface RenderPageOptions {
    * page a real visitor could ever receive.
    */
   editMode?: boolean;
+  /**
+   * For a host whose Content-Security-Policy allows inline scripts by nonce:
+   * the nonce to put on the section-transitions script (the only script the
+   * renderer itself adds to a visitor's page, and only when a section has a
+   * transition). Anything that is not a plain nonce is left out.
+   */
+  scriptNonce?: string;
 }

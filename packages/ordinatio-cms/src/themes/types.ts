@@ -3,6 +3,7 @@
 // identifies one particular site: its colours, its page structures, and the
 // hosts its sections talk to.
 
+import type { SectionTransitionDefaults } from '../templates/section-transitions/words';
 import type { TemplateDefinition, ThemeConfig } from '../templates/types';
 
 /**
@@ -49,6 +50,13 @@ export interface CmsTheme {
   integrations: ThemeIntegrations;
   /** Starter content per registered section id, for a section added to a page. */
   sectionDefaults: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  /**
+   * How sections hand over while a visitor scrolls, for every section that
+   * has no pick of its own and whose template sets no default. Left out,
+   * nothing moves unless a section has a pick. An unknown word is refused
+   * with CMS_352.
+   */
+  sectionTransitions?: SectionTransitionDefaults;
 }
 
 // no-test-ok — types only.

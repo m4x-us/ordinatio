@@ -92,6 +92,7 @@ const GENERIC_FORM_STYLES = `
 .ocms-generic-section-form .ocms-required-mark { color: #dc2626; margin-left: 2px; }
 .ocms-generic-section-form input[type="text"],
 .ocms-generic-section-form input[type="url"],
+.ocms-generic-section-form select,
 .ocms-generic-section-form textarea {
   font-family: inherit;
   font-size: 14px;
@@ -192,6 +193,25 @@ export function GenericSectionForm({ componentId, data, onChange, renderImageFie
           onChange={(value) => setField(field.key, value)}
           renderImageField={renderImageField}
         />
+      ))}
+      {/* Section transitions: how the section comes in and goes out while a
+          visitor scrolls. The same two dropdowns for every section (fewer
+          choices for a calm one, none for the top and bottom bar). The first
+          choice clears the pick. */}
+      {schema.transitions.map((setting) => (
+        <div className="ocms-field" key={setting.key} data-field-key={setting.key} data-field-widget="select">
+          <label htmlFor={`ocms-${componentId}-${setting.key}`}>{setting.label}</label>
+          <select
+            id={`ocms-${componentId}-${setting.key}`}
+            value={typeof data[setting.key] === 'string' ? (data[setting.key] as string) : ''}
+            onChange={(event) => setField(setting.key, event.target.value)}
+          >
+            <option value="">No pick</option>
+            {setting.allowedValues.map((choice) => (
+              <option key={choice.value} value={choice.value}>{choice.label}</option>
+            ))}
+          </select>
+        </div>
       ))}
     </div>
   );

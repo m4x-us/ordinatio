@@ -1,6 +1,7 @@
 // Error registry for the template subsystem: CMS_300–CMS_308 (rendering and
 // registration), CMS_341–CMS_348 (template capture, structural guard, field
-// schema) and CMS_349–CMS_351 (theme activation). CMS_309–CMS_340 belong to
+// schema), CMS_349–CMS_351 (theme activation) and CMS_352 (section transition
+// defaults). CMS_309–CMS_340 belong to
 // publisher/errors.ts; do not allocate from that range here.
 
 import type { CmsErrorDef } from '../errors/types';
@@ -234,6 +235,17 @@ export const TEMPLATE_ERRORS: Record<string, CmsErrorDef> = {
     description: 'A theme was activated with a palette brand value that is not a CSS colour — the value is written into every page stylesheet, so anything else is refused',
     diagnosis: [
       { step: 'Check palette.brand', check: 'it is a hex colour (#rgb to #rrggbbaa), a colour name, or an rgb()/hsl() function' },
+    ],
+  },
+  CMS_352: {
+    code: 'CMS_352',
+    file: 'templates/section-transitions/render.ts',
+    function: 'assertSectionTransitionDefaults',
+    severity: 'medium',
+    recoverable: false,
+    description: 'A theme or a page template set a default section transition that is not on the list — the theme is not activated and the template is not registered',
+    diagnosis: [
+      { step: 'Check sectionTransitions on the theme and on each of its templates', check: 'it is an object whose "in" is one of SECTION_TRANSITIONS_IN and whose "out" is one of SECTION_TRANSITIONS_OUT; either may be left out' },
     ],
   },
 };

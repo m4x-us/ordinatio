@@ -16,6 +16,15 @@ import { resolveTheme } from './theme';
 import { buildCriticalCSS } from './critical-css';
 import { sanitizePageCustomCss } from './sanitize-page-css';
 import { escapeHtml } from './image-utils';
+import { getActiveTheme } from '../themes/active';
+import {
+  mergeSectionTransitionDefaults,
+  resolveSectionTransition,
+  sectionTransitionsScriptTag,
+  sectionTransitionsPageCss,
+  wrapSectionForTransitions,
+  type ResolvedSectionTransition,
+} from './section-transitions/render';
 
 // A name or message that could end an HTML comment early would let markup follow it.
 const inComment = (text: string): string => text.replace(/--/g, '- -').replace(/>/g, '&gt;');
@@ -133,10 +142,25 @@ export function renderPage(
   let editAnchorSlotId: string | null = null;
   let emittedLeadingAddZone = false;
 
+  // Section transitions (how sections hand over while a visitor scrolls):
+  // what each section was given, by its place in the page. Off in the editor,
+  // where sections are wrapped for editing and must stay where they are. Off
+  // for the whole page unless at least one section ends up with a word (its
+  // own pick, or a default from the template or the theme): such a page gets
+  // no wrapper, no extra stylesheet and no script, and is byte-identical to
+  // one rendered before this feature existed.
+  const transitionDefaults = mergeSectionTransitionDefaults(template.sectionTransitions, getActiveTheme().sectionTransitions);
+  const slotTransitions: Array<ResolvedSectionTransition | null> = editMode
+    ? []
+    : pageData.slots.map(slot => resolveSectionTransition(slot, getSection(slot.component)?.meta, transitionDefaults));
+  const transitionsOn = slotTransitions.some(transition => transition !== null && (transition.in !== '' || transition.out !== ''));
+  const wrappedTransitions: ResolvedSectionTransition[] = [];
+
   // Render each slot's section
-  for (const slot of pageData.slots) {
+  for (const [slotIndex, slot] of pageData.slots.entries()) {
     const section = getSection(slot.component);
     let slotHtml: string;
+    let drawn = false;
     if (!section) {
       // Skip unknown sections with a warning comment in HTML
       slotHtml = `<!-- Section "${inComment(slot.component)}" not found (slot: ${inComment(slot.name)}) -->`;
@@ -155,6 +179,7 @@ export function renderPage(
 
       try {
         slotHtml = section.render(ctx);
+        drawn = slotHtml.trim().length > 0;
       } catch (error) {
         // Render error placeholder instead of crashing the page
         const message = error instanceof Error ? error.message : String(error);
@@ -171,6 +196,14 @@ export function renderPage(
         emittedLeadingAddZone = true;
       }
       slotHtml = wrapSlotForEditing(slotHtml, slot.id, slot.component, slot.name, escapeHtml);
+    }
+
+    // A section that drew something, on a page that uses transitions, gets
+    // the wrapper the page script looks for. The top and bottom bar never do.
+    const slotTransition = transitionsOn ? slotTransitions[slotIndex] : null;
+    if (slotTransition && drawn) {
+      slotHtml = wrapSectionForTransitions(slotHtml, slotTransition);
+      wrappedTransitions.push(slotTransition);
     }
 
     sectionHtmlParts.push(slotHtml);
@@ -284,10 +317,22 @@ export function renderPage(
   // content-sanitizer could ever catch). A function return value is spliced
   // in literally, with no token interpretation — the correct, standard fix
   // for this exact class of bug, not a workaround.
+  // The section-transitions stylesheet sits between the two: after the
+  // sections' own CSS, before the page's custom CSS, so a page can still
+  // override it.
+  const transitionsCss = wrappedTransitions.length > 0 ? sectionTransitionsPageCss(wrappedTransitions) : '';
+  const transitionsCssBlock = transitionsCss ? `\n<style data-ocms-transitions>${transitionsCss}</style>` : '';
   html = html.replace(
     '<!--CRITICAL_CSS-->',
-    () => `<style>${css}</style>${customCssBlock}`,
+    () => `<style>${css}</style>${transitionsCssBlock}${customCssBlock}`,
   );
+
+  // The section-transitions script, last in the body so every section is
+  // already there when it measures them. A page with no transitions gets no
+  // script.
+  if (wrappedTransitions.length > 0) {
+    html = html.replace('</body>', () => `${sectionTransitionsScriptTag(options?.scriptNonce)}\n</body>`);
+  }
 
   // Edit-mode overlay kit (Task #155, Batch 12) — injected before `</body>`
   // with a function-form replace() (no `$` token interpretation); never
@@ -304,7 +349,7 @@ export function renderPage(
     // Includes the sanitized custom-CSS block (if any) — "total CSS size"
     // must reflect everything actually shipped in the page's <style> tags,
     // not just the section-derived critical CSS.
-    totalCssBytes: new TextEncoder().encode(css + (customCss ?? '')).length,
+    totalCssBytes: new TextEncoder().encode(css + transitionsCss + (customCss ?? '')).length,
     sectionCount: sectionIds.length,
     renderedAt: new Date().toISOString(),
     usedFallbackTemplate,

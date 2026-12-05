@@ -87,3 +87,17 @@ describe('describeCms', () => {
     expect(report.problems.join('\n')).toContain('activateTheme()');
   });
 });
+
+describe('describeCms — section transitions', () => {
+  it('names the two fields, every word each accepts, the calm sections, the bars, and the code a bad word is refused with', async () => {
+    const report = await describeCms();
+
+    expect(report.sectionTransitions.in).toEqual({ field: 'transitionIn', values: ['over', 'tilt-right', 'tilt-left', 'pull', 'wave', 'zigzag', 'porthole', 'curtains'] });
+    expect(report.sectionTransitions.out).toEqual({ field: 'transitionOut', values: ['stay', 'sink', 'sink-tilt-right', 'sink-tilt-left', 'up', 'up-tilt-right', 'up-tilt-left', 'up-melt', 'up-teeth', 'up-peel'] });
+    expect(report.sectionTransitions.calm).toEqual({ in: ['over'], out: ['stay', 'up'], sections: expect.arrayContaining(['faq-accordion', 'faq-feature']) });
+    expect(report.sectionTransitions.calm.sections).toHaveLength(2);
+    expect(report.sectionTransitions.never.sort()).toEqual(['footer', 'navigation']);
+    expect(report.sectionTransitions.themeDefault).toEqual({ in: null, out: null });
+    expect(report.sectionTransitions.refusedWith).toBe('CMS_279');
+  });
+});

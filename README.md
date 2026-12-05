@@ -29,9 +29,9 @@ One execution language across the whole system. Jobs, automations, and agents al
 | [`@ordinatio/security`](./packages/ordinatio-security) | 5-layer Security Control Plane | 500 |
 | [`@ordinatio/jobs`](./packages/ordinatio-jobs) | Unified execution engine + DAG automations | 504 |
 | [`@ordinatio/agent`](./packages/ordinatio-agent) | LLM-agnostic agent framework | 203 |
-| [`@ordinatio/cms`](./packages/ordinatio-cms) | Content engine, page renderer and editor API, themes | 2,775 |
+| [`@ordinatio/cms`](./packages/ordinatio-cms) | Content engine, page renderer and editor API, themes | 2,882 |
 
-**Total: 6,634 tests across 12 packages.**
+**Total: 6,741 tests across 12 packages.**
 
 ## Quick Start
 

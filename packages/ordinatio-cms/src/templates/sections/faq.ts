@@ -169,6 +169,8 @@ const faqMeta: SectionMeta = {
   description: 'Expandable FAQ list — pure CSS, no JavaScript required',
   category: 'content', expectedDataSource: 'static',
   requiredProps: [], optionalProps: ['heading', 'items', 'animation'],
+  // People press the questions, so it only ever gets the plain section transitions.
+  transitions: 'calm',
 };
 
 registerSection(faqMeta, renderFaq, faqCSS);

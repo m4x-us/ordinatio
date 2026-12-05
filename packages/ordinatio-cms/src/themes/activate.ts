@@ -5,6 +5,7 @@
 import { ModuleError } from '@ordinatio/errors';
 import { cmsError } from '../errors';
 import { clearTemplateRegistry, getTemplate, listTemplates, registerTemplate } from '../templates/registry';
+import { assertSectionTransitionDefaults } from '../templates/section-transitions/render';
 import type { TemplateDefinition } from '../templates/types';
 import { setActiveThemeState } from './active';
 import type { CmsTheme } from './types';
@@ -75,6 +76,12 @@ function assertActivatable(theme: CmsTheme): void {
   const host = theme.integrations.bookingWidgetBaseUrl;
   if (host !== undefined && !isHttpsOrigin(host)) {
     throw new ModuleError(cmsError('CMS_350', { themeId: theme.id, bookingWidgetBaseUrl: host }));
+  }
+  // A default section transition, on the theme or on one of its templates,
+  // with a word that is not on the list.
+  assertSectionTransitionDefaults(theme.sectionTransitions, { themeId: theme.id });
+  for (const template of theme.templates) {
+    assertSectionTransitionDefaults(template.sectionTransitions, { themeId: theme.id, templateId: template.id });
   }
   const seen = new Set<string>();
   for (const template of theme.templates) {

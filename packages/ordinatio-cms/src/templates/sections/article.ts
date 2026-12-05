@@ -14,7 +14,7 @@ import { resolveAnimationClass } from './shared/entrance-animation/resolve';
 import { resolveStaticField } from './shared/resolve-static-field';
 import { deriveTagCounts, renderNotesChips, renderNotesSearch, renderFavoritesBox } from './shared/notes-sidebar';
 
-import { articleCSS } from './article.css';
+import { articleCSS } from './article-css';
 
 function renderArticleList(ctx: SectionContext): string {
   // `heading` uses resolveStaticField (see shared/resolve-static-field.ts)

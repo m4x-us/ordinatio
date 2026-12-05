@@ -327,3 +327,40 @@ describe('GenericSectionForm — an unregistered componentId throws CMS_347 (via
     ).toThrow();
   });
 });
+
+describe('GenericSectionForm — section transitions', () => {
+  it('shows the two dropdowns with the section\'s current picks, and saves a new pick with the rest of the data', () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <GenericSectionForm
+        componentId="hero-split"
+        data={{ heading: 'Hello', transitionOut: 'sink' }}
+        onChange={onChange}
+        renderImageField={() => null}
+      />,
+    );
+
+    const comesIn = container.querySelector('[data-field-key="transitionIn"] select') as HTMLSelectElement;
+    const goesOut = container.querySelector('[data-field-key="transitionOut"] select') as HTMLSelectElement;
+    expect(comesIn.value).toBe('');
+    expect(goesOut.value).toBe('sink');
+    expect([...comesIn.options].map((option) => option.value)).toEqual(['', 'over', 'tilt-right', 'tilt-left', 'pull', 'wave', 'zigzag', 'porthole', 'curtains']);
+
+    fireEvent.change(comesIn, { target: { value: 'pull' } });
+    expect(onChange).toHaveBeenCalledWith({ heading: 'Hello', transitionOut: 'sink', transitionIn: 'pull' });
+
+    // The first choice clears the pick.
+    fireEvent.change(goesOut, { target: { value: '' } });
+    expect(onChange).toHaveBeenLastCalledWith({ heading: 'Hello', transitionOut: '' });
+  });
+
+  it('offers a questions section only the plain moves, and the bottom bar no dropdown at all', () => {
+    const faq = render(<GenericSectionForm componentId="faq-accordion" data={{}} onChange={() => {}} renderImageField={() => null} />);
+    const goesOut = faq.container.querySelector('[data-field-key="transitionOut"] select') as HTMLSelectElement;
+    expect([...goesOut.options].map((option) => option.value)).toEqual(['', 'stay', 'up']);
+    faq.unmount();
+
+    const footer = render(<GenericSectionForm componentId="footer" data={{}} onChange={() => {}} renderImageField={() => null} />);
+    expect(footer.container.querySelector('select')).toBeNull();
+  });
+});

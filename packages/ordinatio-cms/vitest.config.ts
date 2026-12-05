@@ -1,7 +1,9 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    // e2e/ holds Playwright specs, which run under their own runner.
+    exclude: [...configDefaults.exclude, 'e2e/**'],
     globals: true,
     environment: 'node',
     reporters: process.env.PUGIL_ENABLED === 'true'

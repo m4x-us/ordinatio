@@ -234,6 +234,8 @@ const footerMeta: SectionMeta = {
   description: 'Multi-column footer with link groups, social icons, and copyright',
   category: 'navigation', expectedDataSource: 'static',
   requiredProps: ['siteName'], optionalProps: ['description', 'address', 'phone', 'email', 'contactTitle', 'columns', 'copyright', 'socialLinks', 'bookingTitle', 'bookingTypeSlug', 'animation'],
+  // The bottom bar never takes a section transition.
+  transitions: 'none',
 };
 
 registerSection(footerMeta, renderFooter, footerCSS);

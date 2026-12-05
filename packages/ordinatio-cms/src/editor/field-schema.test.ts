@@ -176,3 +176,37 @@ describe('humanizeFieldKey — direct coverage (no prior test exercised this at 
     expect(humanizeFieldKey('answer')).toBe('Answer');
   });
 });
+
+describe('getSectionFieldSchema — section transitions', () => {
+  it('lists both settings with every word a section accepts, each with a plain-language label', () => {
+    const { transitions } = getSectionFieldSchema('text-cta');
+    expect(transitions.map((t) => t.key)).toEqual(['transitionIn', 'transitionOut']);
+    expect(transitions[0].allowedValues.map((v) => v.value)).toEqual(['over', 'tilt-right', 'tilt-left', 'pull', 'wave', 'zigzag', 'porthole', 'curtains']);
+    expect(transitions[1].allowedValues.map((v) => v.value)).toEqual(['stay', 'sink', 'sink-tilt-right', 'sink-tilt-left', 'up', 'up-tilt-right', 'up-tilt-left', 'up-melt', 'up-teeth', 'up-peel']);
+    for (const setting of transitions) {
+      expect(setting.label.length).toBeGreaterThan(10);
+      for (const choice of setting.allowedValues) expect(choice.label.length).toBeGreaterThan(10);
+    }
+  });
+
+  it('gives questions and answers only the plain moves', () => {
+    for (const id of ['faq-accordion', 'faq-feature']) {
+      const { transitions } = getSectionFieldSchema(id);
+      expect(transitions[0].allowedValues.map((v) => v.value)).toEqual(['over']);
+      expect(transitions[1].allowedValues.map((v) => v.value)).toEqual(['stay', 'up']);
+    }
+  });
+
+  it('gives the top bar and the bottom bar none', () => {
+    expect(getSectionFieldSchema('navigation').transitions).toEqual([]);
+    expect(getSectionFieldSchema('footer').transitions).toEqual([]);
+  });
+
+  it('keeps them apart from a section\'s own fields, for every registered section', () => {
+    for (const meta of listSections()) {
+      const schema = getSectionFieldSchema(meta.id);
+      expect(schema.fields.some((f) => f.key === 'transitionIn' || f.key === 'transitionOut'), meta.id).toBe(false);
+      expect([0, 2], meta.id).toContain(schema.transitions.length);
+    }
+  });
+});

@@ -16,7 +16,7 @@
 // mode. Merged into CMS_ERRORS by ../errors.ts.
 // ===========================================
 // ┌──────────────────────────────────────────┐
-// │ NEXT FREE CMS_ ROUTE CODE: CMS_279       │
+// │ NEXT FREE CMS_ ROUTE CODE: CMS_280       │
 // │ Claiming a code? Take THIS number, bump  │
 // │ the marker in the SAME commit, and add   │
 // │ the registry entry with it. Two parallel │
@@ -25,7 +25,7 @@
 // │ (247, 275, 276 live in asset-route-      │
 // │ errors.ts. 274, 277, 278 live in         │
 // │ public-route-errors.ts. 259, 262-268,    │
-// │ 270 live in view-route-errors.ts /       │
+// │ 270, 279 live in view-route-errors.ts /  │
 // │ variation-route-errors.ts. CMS_269 is    │
 // │ RESERVED-UNUSED (Victor W10A's naming/   │
 // │ id-card work never claimed it) — not a   │

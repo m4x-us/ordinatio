@@ -82,6 +82,19 @@ export const VIEW_ROUTE_ERRORS: Record<string, CmsErrorDef> = {
       { step: 'User-facing — create a variation', check: 'customize a NAMED VARIATION of the section, never the master; see docs/CMS_VARIATIONS_DESIGN.md' },
     ],
   },
+  CMS_279: {
+    code: 'CMS_279',
+    file: 'packages/ordinatio-cms/src/api/view-update.ts',
+    function: 'PATCH',
+    severity: 'low',
+    recoverable: true,
+    description: 'A page edit set a section transition (transitionIn or transitionOut) to something this section does not accept (400). Nothing was saved.',
+    diagnosis: [
+      { step: 'Read the response', check: 'it names the field, and lists the words this section accepts in "allowed"' },
+      { step: 'Check the section type', check: 'a calm section (questions and answers) accepts only the plain moves; the top bar and the bottom bar accept none. getSectionFieldSchema(component).transitions lists the words per section' },
+      { step: 'To clear a pick', check: 'leave the field out, or send an empty string' },
+    ],
+  },
   CMS_VIEW_NOT_FOUND: {
     code: 'CMS_VIEW_NOT_FOUND',
     file: 'packages/ordinatio-cms/src/api/view-detail.ts + packages/ordinatio-cms/src/api/view-update.ts + packages/ordinatio-cms/src/api/view-lifecycle.ts + packages/ordinatio-cms/src/api/slot-support.ts + preview/[id]/route.ts',

@@ -30,6 +30,13 @@ import { ModuleError } from '@ordinatio/errors';
 import { cmsError } from '../errors';
 import { getSection } from '../templates/sections/types';
 import { SECTION_LOOK_WORDS } from '../templates/look-words';
+import { sectionTransitionSupport } from '../templates/section-transitions/render';
+import {
+  SECTION_TRANSITION_IN_KEY,
+  SECTION_TRANSITION_LABELS,
+  SECTION_TRANSITION_OUT_KEY,
+  allowedSectionTransitions,
+} from '../templates/section-transitions/words';
 
 export type SectionFieldWidget = 'text' | 'textarea' | 'image' | 'link' | 'list';
 
@@ -55,9 +62,29 @@ export interface SectionFieldDescriptor {
   required: boolean;
 }
 
+/**
+ * One of the two section-transition settings (how the section comes in, how
+ * it goes out, while a visitor scrolls). Stored under `key` next to the
+ * section's other fields. Leaving it out, or an empty string, means no pick.
+ */
+export interface SectionTransitionFieldDescriptor {
+  key: string;
+  label: string;
+  /** Every word this section accepts for the setting, with what it does in plain language. Anything else is refused on save (CMS_279). */
+  allowedValues: Array<{ value: string; label: string }>;
+}
+
 export interface SectionFieldSchema {
   componentId: string;
   fields: SectionFieldDescriptor[];
+  /**
+   * The section-transition settings this section takes: both, with every
+   * move, for most sections; both, with only the plain moves, for a calm
+   * section (questions and answers); none (an empty list) for the top bar
+   * and the bottom bar. Kept apart from `fields` because they are the same
+   * for every section and are not part of a section's own content.
+   */
+  transitions: SectionTransitionFieldDescriptor[];
 }
 
 /**
@@ -279,5 +306,18 @@ export function getSectionFieldSchema(componentId: string): SectionFieldSchema {
     required: requiredKeys.has(key),
   }));
 
-  return { componentId, fields };
+  return { componentId, fields, transitions: transitionFields(componentId, meta) };
+}
+
+function transitionFields(componentId: string, meta: { transitions?: 'all' | 'calm' | 'none' }): SectionTransitionFieldDescriptor[] {
+  // The top bar and the bottom bar are told apart by their section id here,
+  // the same names their slots carry on a page.
+  const support = sectionTransitionSupport(componentId, meta);
+  if (support === 'none') return [];
+  const allowed = allowedSectionTransitions(support);
+  const describe = (words: readonly string[]) => words.map(value => ({ value, label: SECTION_TRANSITION_LABELS[value as keyof typeof SECTION_TRANSITION_LABELS] }));
+  return [
+    { key: SECTION_TRANSITION_IN_KEY, label: 'How this section comes in (when it slides over the one before)', allowedValues: describe(allowed.in) },
+    { key: SECTION_TRANSITION_OUT_KEY, label: 'How this section goes out', allowedValues: describe(allowed.out) },
+  ];
 }

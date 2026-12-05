@@ -63,6 +63,8 @@ const data = await buildPageData(storage, '/about', 'my-site');   // null if not
 const { html } = renderPage(data, {});                            // a full HTML document
 ```
 
+Sections can hand over to each other with a move while a visitor scrolls (off unless picked): save `transitionIn` and `transitionOut` with a section's other fields through `cms.views.update`. The words each accepts are in `describeCms().sectionTransitions` and, per section, in `getSectionFieldSchema(id).transitions`; an unknown word is refused with `CMS_279`. The README section "Section transitions" explains each move.
+
 The home page is the address `/`. The sections you can use are `listSections()` (each has an `id` for `component` and a description); the fields one takes are `getSectionFieldSchema(id)`.
 
 ## What you must not do

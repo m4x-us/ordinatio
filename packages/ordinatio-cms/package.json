@@ -1,9 +1,9 @@
 {
   "name": "@ordinatio/cms",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": false,
   "license": "MIT",
-  "description": "Agent-first enterprise content management \u2014 knowledge-driven, verified, dependency-tracked",
+  "description": "Agent-first enterprise content management — knowledge-driven, verified, dependency-tracked",
   "engines": {
     "node": ">=22.0.0"
   },
@@ -63,8 +63,12 @@
     "build": "rm -rf dist && tsup",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:smoke": "playwright test",
+    "check:perf": "tsx scripts/check-perf-budgets.ts",
+    "typecheck": "tsc -p tsconfig.typecheck.json --noEmit",
     "mutation": "stryker run",
     "mutation:ci": "stryker run --incremental",
+    "generate:test-client": "node scripts/generate-test-client.mjs",
     "check:package": "node scripts/check-package.mjs",
     "check:pack": "node scripts/pack-check.mjs",
     "prepack": "pnpm build && node scripts/check-package.mjs"
@@ -75,6 +79,9 @@
   },
   "devDependencies": {
     "@ordinatio/core": "^1.0.0",
+    "@playwright/test": "1.58.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@stryker-mutator/core": "9.6.1",
     "@stryker-mutator/typescript-checker": "9.6.1",
     "@stryker-mutator/vitest-runner": "9.6.1",
@@ -84,9 +91,12 @@
     "@types/react": "^19.0.0",
     "@types/sanitize-html": "^2.13.0",
     "jsdom": "^27.0.0",
+    "pg": "^8.23.1",
+    "prisma": "7.10.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tsup": "^8.5.1",
+    "tsx": "4",
     "typescript": "5",
     "vitest": "4.0.18",
     "zod": "^4.3.6"

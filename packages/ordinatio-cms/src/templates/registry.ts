@@ -12,6 +12,7 @@ import { cmsError } from '../errors';
 import type { TemplateDefinition, TemplateCategory, SectionSlotDefault, ThemeConfig } from './types';
 import { standardDocumentWrapper } from './presets/document-wrapper';
 import { asCmsStorage } from '../storage/as-storage';
+import { assertSectionTransitionDefaults } from './section-transitions/render';
 
 /**
  * The slug every launch template ships under. PLACEHOLDER NAME: Max picks
@@ -42,6 +43,8 @@ export function registerTemplate(template: TemplateDefinition): void {
   if (templates.has(template.id)) {
     throw new ModuleError(cmsError('CMS_308', { templateId: template.id }));
   }
+  // A default section transition with a word that is not on the list (CMS_352).
+  assertSectionTransitionDefaults(template.sectionTransitions, { templateId: template.id });
   templates.set(template.id, template);
 }
 

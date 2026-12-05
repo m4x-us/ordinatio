@@ -222,6 +222,8 @@ const navigationMeta: SectionMeta = {
   description: 'Sticky nav with blur backdrop, logo, links, CTA, and CSS-only mobile hamburger',
   category: 'navigation', expectedDataSource: 'static',
   requiredProps: ['siteName'], optionalProps: ['logoAssetId', 'showWordmark', 'logoHeight', 'links', 'ctaText', 'ctaUrl', 'animation'],
+  // The top bar never takes a section transition.
+  transitions: 'none',
 };
 
 registerSection(navigationMeta, renderNavigation, navigationCSS);

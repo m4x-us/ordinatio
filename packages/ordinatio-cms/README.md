@@ -27,6 +27,7 @@ Built as a **Canonical module** under the [Ordinatio](../../README.md) architect
 - [Asset Management](#asset-management)
 - [Static Site Generation](#static-site-generation)
 - [Themes](#themes)
+- [Section transitions](#section-transitions)
 - [Storage](#storage)
 - [Editing API](#editing-api)
 - [AI Communication Layer](#ai-communication-layer)
@@ -90,6 +91,7 @@ import { describeCms } from '@ordinatio/cms';
 
 const report = await describeCms({ storage });
 // report.package, report.theme (id, templates), report.api (every handler by group),
+// report.sectionTransitions (the two fields and every word each accepts),
 // report.features, report.storage (usable, pages), report.problems (each with its fix)
 ```
 
@@ -589,6 +591,7 @@ import type { CmsTheme } from '@ordinatio/cms';
 | `baseTheme` | `ThemeConfig` used when a section renders outside a page template (single-section previews) |
 | `templates` | Page templates on offer, in gallery order. Must include one with id `default` |
 | `integrations.bookingWidgetBaseUrl` | Origin of the booking widget. Omit it and the footer renders without the widget |
+| `sectionTransitions` | Optional. How sections hand over while a visitor scrolls, for every section with no pick of its own: `{ in, out }`. See [Section transitions](#section-transitions) |
 
 **Which theme is active**
 
@@ -639,6 +642,85 @@ import { registerSection, themedCss } from '@ordinatio/cms';
 
 registerSection(meta, render, themedCss(({ brand }) => `.my-card:hover { color: var(--feature-blue, ${brand}); }`));
 ```
+
+---
+
+## Section transitions
+
+While a visitor scrolls, each section of a page can hand over to the next with a chosen move. There are two basic moves:
+
+- **Slide over**: the next section slides up and covers the one being looked at. The covered one stays put.
+- **Slide up**: the current section lifts away and shows the next one, which is already there underneath and stands perfectly still.
+
+Each section has two settings, saved next to its other fields: `transitionIn` (how it comes in) and `transitionOut` (how it goes out). Both moves have livelier forms.
+
+**Nothing moves unless you pick something.** A page where no section has a pick, and whose theme and template set no default, renders exactly as before: no extra element, no extra CSS, no script.
+
+**How it comes in** (`transitionIn`), when it slides over the section before it:
+
+| Word | What you see |
+|------|--------------|
+| `over` | Plain slide over |
+| `tilt-right` | Crooked card: it comes up tilted and smaller, right side first, with a belly in its top edge, and straightens as it fills the window |
+| `tilt-left` | The same, left side first |
+| `pull` | Thumb pull: a bell-shaped bump in its top edge that flattens |
+| `wave` | A row of round humps along its top edge, like a scalloped sticker |
+| `zigzag` | Rounded teeth along its top edge, like a torn ticket |
+| `porthole` | It stands still and shows through a circle that grows |
+| `curtains` | It stands still and opens from the middle to both sides |
+
+**How it goes out** (`transitionOut`):
+
+| Word | What you see |
+|------|--------------|
+| `stay` | Plain: it stays, and the next section slides over it |
+| `sink` | It stays and shrinks back, like a card pushed into the deck, while the next section comes over it |
+| `sink-tilt-right`, `sink-tilt-left` | The same, with a tilt |
+| `up` | Plain slide up: it lifts away and shows the next section |
+| `up-tilt-right`, `up-tilt-left` | It slides up crooked and a little smaller |
+| `up-melt` | It slides up, and a drip grows from its bottom edge |
+| `up-teeth` | It slides up, with rounded teeth along its bottom edge |
+| `up-peel` | Sticker peel: it does not slide. It stays put and is peeled away from its bottom right corner until it is gone |
+
+**Setting a pick.** Send the two fields with the section's other fields through `cms.views.update` (in `data`, or in `content` for a section that follows a variation). Leave a field out, or send an empty string, for no pick. As with every save of `data`, send all of the section's fields, not only the two new ones.
+
+```js
+await call(cms.views.update, `/api/cms/views/${page.id}`, 'PATCH',
+  { slotId: section.id, data: { heading: 'Hello', transitionIn: 'pull', transitionOut: 'sink' } }, { id: page.id });
+```
+
+A word that is not in the tables is refused with 400 and code `CMS_279`; the answer names the field and lists the words allowed. `getSectionFieldSchema(id).transitions` lists the two settings with every word that section accepts, and `describeCms().sectionTransitions` lists them all. The generic section form (`@ordinatio/cms/editor`) shows them as two dropdowns under the section's own fields.
+
+**A default for every section.** A theme (`CmsTheme.sectionTransitions`) or one page template (`TemplateDefinition.sectionTransitions`) can set `{ in, out }` for every section that has no pick of its own. The template's default wins over the theme's; a section's own pick wins over both. A default with an unknown word is refused with `CMS_352` when the theme is activated or the template registered.
+
+**Rules worth knowing**
+
+- **Once one section on a page has a pick (or a default applies), the whole page hands over section by section.** A section with no pick then takes the plain moves: it comes in with `over` and goes out with `stay`.
+- **The top bar and the bottom bar never take a move.** The bottom bar lies above every section.
+- **Calm sections only get the plain moves.** A section people press things in (the two questions-and-answers sections, `faq-accordion` and `faq-feature`) accepts only `over`, `stay` and `up`. A lively default is turned into its plain form for them. Your own section can ask for the same with `transitions: 'calm'` in its definition (`'none'` for no moves at all).
+- **A revealed section must fit in the window.** If it is a little too tall, its empty space above and below is trimmed. If it is still too tall, the hand-over falls back to slide over. `porthole` and `curtains` have the same rule.
+- **A revealed section cannot lift away itself.** When two neighbours both ask for a slide up, the first one falls back to slide over.
+- **A revealed section was already there**, so its own `transitionIn` is not played, and it always goes out the plain way: it stays and gets covered.
+- **Not every pair of picks can be played on one section.** When a section slides up on its way out, a crooked way in (`tilt-right`, `tilt-left`) and the two openings (`porthole`, `curtains`) are not played; the shaped edges (`pull`, `wave`, `zigzag`) are. A section that came in through `porthole` or `curtains` always goes out the plain way.
+- **Time to stand.** A covered section first fills the window, and the next one waits about a third of the window's height before it comes in. A section taller than the window scrolls through to its end before it stays.
+- **When a visitor presses something that changes a section's height** (opens a question, switches a tab), the thing they pressed stays where it was.
+- **Off in the editor.** The edit-mode preview (`editMode`) never moves sections.
+- Sections that already stack by themselves (the `ocms-section--wipe` look) lose that inside a page with transitions: the transitions take over.
+
+**Fallbacks.** The browser plays every move itself; a small script only measures the sections (once, and again when the window or a section changes size) and labels them.
+
+| Situation | What the visitor gets |
+|-----------|-----------------------|
+| No JavaScript | The page scrolls the plain way |
+| A browser that cannot tie an animation to the scroll | The two plain moves (slide over, slide up), nothing lively |
+| The visitor asked for less motion (`prefers-reduced-motion`) | The two plain moves, nothing lively |
+| A browser without sticky positioning | The page scrolls the plain way |
+
+**Colors.** Two CSS variables, set anywhere above the sections (for example on `:root` in the page's custom CSS or your theme's stylesheet): `--ocms-transition-shadow` is the color of every shadow the moves throw (default black), and `--ocms-transition-peel-back` is the pale back of the sticker in `up-peel` (default a warm white). The color of a shaped edge is read from the section itself.
+
+**What is added to the page.** Each section is wrapped in `<div class="ocms-transition" data-ocms-transition="in/out">`, one stylesheet (`<style data-ocms-transitions>`) follows the sections' own CSS, and one inline script (`<script data-ocms-transitions>`) ends the body. The script takes nothing from the visitor, the address or the network: the words are written by the server from the fixed list, and the script ignores any word it does not know. If your Content-Security-Policy allows inline scripts by nonce, pass `renderPage(data, { scriptNonce })`. The script itself is exported as `SECTION_TRANSITIONS_SCRIPT` if you would rather allow it by hash.
+
+To see every move on one page: `pnpm build && node scripts/section-transitions-demo.mjs`, then open `prototypes/section-transitions/demo.html`.
 
 ---
 
@@ -862,7 +944,7 @@ Handlers available now:
 | `cms.views.list` | The site's pages, most recently changed first, each with its sections in order. `?status=` and `?route=` narrow the list; an unknown status is a 400 that lists the real ones | `CMS_ENABLED` | none |
 | `cms.views.create` | Creates a draft page from a template (the theme's or one the site saved), with that template's sections. Body: `{ title, route, template, description?, metadata? }`. 201 with the page; 400 for a bad body or an unknown template; 409 when the site already has a page at that address | `CMS_ENABLED` | `cms-view-create`, `create` |
 | `cms.views.get` | One page with its sections in order. Parameter: `id`. 404 for an unknown page or another site's | `CMS_ENABLED` | `cms-view-get`, `read` |
-| `cms.views.update` | Saves one change to a page, all or nothing: a section's words (`slotId` with `data`, or `content` for a section that follows a variation), the variation a section follows (`presetId`, or null to stop), or the page's own CSS (`customCss`, null or blank to switch it off). Parameter: `id`. Reports `{ scope: 'page', route }` to `contentChanged`. 200 with the page; 400 for a body that fails validation or changes nothing, or for following a variation or setting CSS while `CMS_SECTION_VARIATIONS` or `CMS_PAGE_CUSTOM_CSS` is off; 404 for an unknown page, section or variation; 409 for the locked master page, or for new words on a section that follows a variation without saying so in `presetId` | `CMS_ENABLED` | `cms-view-slot-update`, `update` |
+| `cms.views.update` | Saves one change to a page, all or nothing: a section's words (`slotId` with `data`, or `content` for a section that follows a variation), the variation a section follows (`presetId`, or null to stop), or the page's own CSS (`customCss`, null or blank to switch it off). Parameter: `id`. Reports `{ scope: 'page', route }` to `contentChanged`. 200 with the page; 400 for a body that fails validation or changes nothing, for a [section transition](#section-transitions) word the section does not accept (`CMS_279`), or for following a variation or setting CSS while `CMS_SECTION_VARIATIONS` or `CMS_PAGE_CUSTOM_CSS` is off; 404 for an unknown page, section or variation; 409 for the locked master page, or for new words on a section that follows a variation without saying so in `presetId` | `CMS_ENABLED` | `cms-view-slot-update`, `update` |
 | `cms.views.setStatus` | Publishes, archives, or returns a page to draft. Parameter: `id`. Body: `{ action: 'publish' \| 'archive' \| 'draft' }`. Publishing also marks the images the page shows as public. Reports `{ scope: 'page', route }` to `contentChanged`. 200 with the page; 400 for a body that fails validation; 404 for an unknown page or another site's; 409 for the locked master page | `CMS_ENABLED` | `cms-view-action`, `update` |
 | `cms.views.addSection` | Adds a section to a page, starting from the theme's starter content, or already following a variation. Parameter: `id`. Body: `{ slotName, component, sortOrder?, presetId? }`. Reports `{ scope: 'page', route }` to `contentChanged`. 201 with the page; 400 for a body that is not JSON or fails validation (an unknown `component` included), or for `presetId` while `CMS_SECTION_VARIATIONS` is off; 404 for an unknown page or another site's, or a variation that is missing, another site's or of another section; 409 for the locked master page, or an addition that would break the page's template (the answer lists what broke) | `CMS_ENABLED` | `cms-view-slot-add`, `create` |
 | `cms.views.reorderSections` | Gives a page's sections new positions, all or nothing. Parameter: `id`. Body: `{ order: [{ slotId, sortOrder }] }`, 1 to 50 sections, none named twice. Reports `{ scope: 'page', route }` to `contentChanged`. 200 with the page; 400 for a body that is not JSON or fails validation; 404 for an unknown page or a section that is not on it; 409 for the locked master page, or a new order that would break the page's template | `CMS_ENABLED` | `cms-view-slot-reorder`, `update` |
@@ -1028,6 +1110,13 @@ import { CMS_FEATURES, isFeatureEnabled, requireCmsEnabled } from '@ordinatio/cm
 | CMS_201 | Unknown verification state |
 | CMS_206-210 | Mutation failures (propose, approve, reject, stale, deprecate) |
 | CMS_219-221 | Query failures |
+
+### Section transition errors
+
+| Code | Description |
+|------|-------------|
+| CMS_279 | A page edit set `transitionIn` or `transitionOut` to a word this section does not accept (400). Nothing was saved; the answer lists the words allowed |
+| CMS_352 | A theme or a page template set a default section transition that is not on the list. The theme is not activated, the template not registered |
 
 ---
 
